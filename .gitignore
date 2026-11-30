@@ -1,0 +1,11 @@
+# Paquetes que instala npm (se vuelven a bajar con "npm install")
+node_modules/
+
+# Página ya construida (la crea "npm run build"; GitHub la construye solo)
+dist/
+
+# Archivos privados que no deben subirse a GitHub
+tarjeta-de-video-marcada.jpg
+
+# Configuración local de Claude
+.claude/
