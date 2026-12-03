@@ -1,8 +1,8 @@
-export default function BarraDueno({ alSalir }) {
+export default function BarraDueno({ usuario, alSalir }) {
   return (
     <div className="barra-dueno">
-      🔑 Modo dueño: estás viendo tus Tareas. Los visitantes no las ven.
-      <button onClick={alSalir}>Salir del modo dueño</button>
+      🔑 Sesión de dueño ({usuario.email}). Puedes agregar, editar y borrar plantas.
+      <button onClick={alSalir}>Cerrar sesión</button>
     </div>
   );
 }

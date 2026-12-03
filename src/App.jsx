@@ -1,29 +1,39 @@
 // App: la página completa, armada con piezas (componentes).
+import BarraAviso from "./componentes/BarraAviso.jsx";
 import Navegacion from "./componentes/Navegacion.jsx";
 import Cabecera from "./componentes/Cabecera.jsx";
 import SobreMi from "./componentes/SobreMi.jsx";
 import Plantas from "./componentes/Plantas.jsx";
+import ComoComprar from "./componentes/ComoComprar.jsx";
+import Opiniones from "./componentes/Opiniones.jsx";
 import ListaTareas from "./componentes/ListaTareas.jsx";
 import BarraDueno from "./componentes/BarraDueno.jsx";
 import BotonWhatsApp from "./componentes/BotonWhatsApp.jsx";
 import Pie from "./componentes/Pie.jsx";
-import { useModoDueno } from "./useModoDueno.js";
+import { useSesion } from "./useSesion.js";
+import { useAjustes, useColeccion } from "./basedatos.js";
 
 export default function App() {
-  // true solo en TU navegador, después de abrir la página con ?dueno
-  const [esDueno, salirModoDueno] = useModoDueno();
+  // esDueno es true solo cuando Ricardo inicia sesión con su Gmail
+  const { usuario, esDueno, aviso, entrar, salir } = useSesion();
+  const ajustes = useAjustes();
+  const { items: opiniones } = useColeccion("opiniones");
+  const hayOpiniones = opiniones && opiniones.length > 0;
 
   return (
     <>
-      {esDueno && <BarraDueno alSalir={salirModoDueno} />}
-      <Navegacion esDueno={esDueno} />
-      <Cabecera />
+      {esDueno && <BarraDueno usuario={usuario} alSalir={salir} />}
+      <BarraAviso texto={ajustes.aviso} esDueno={esDueno} />
+      <Navegacion esDueno={esDueno} hayOpiniones={hayOpiniones} />
+      <Cabecera portada={ajustes.portada} esDueno={esDueno} />
       <main>
+        <Plantas esDueno={esDueno} opiniones={opiniones} />
+        <ComoComprar />
+        <Opiniones opiniones={opiniones} esDueno={esDueno} />
         <SobreMi />
-        <Plantas />
         {esDueno && <ListaTareas />}
       </main>
-      <Pie />
+      <Pie esDueno={esDueno} aviso={aviso} alEntrar={entrar} />
       <BotonWhatsApp flotante />
     </>
   );

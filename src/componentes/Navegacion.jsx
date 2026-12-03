@@ -1,4 +1,4 @@
-export default function Navegacion({ esDueno }) {
+export default function Navegacion({ esDueno, hayOpiniones }) {
   return (
     <nav className="nav">
       <div className="contenedor">
@@ -13,8 +13,10 @@ export default function Navegacion({ esDueno }) {
         </a>
         <ul>
           <li><a href="#inicio">Inicio</a></li>
-          <li><a href="#sobre-mi">Sobre mí</a></li>
           <li><a href="#plantas">Plantas</a></li>
+          <li><a href="#como-comprar">Cómo comprar</a></li>
+          {(hayOpiniones || esDueno) && <li><a href="#opiniones">Opiniones</a></li>}
+          <li><a href="#sobre-mi">Sobre mí</a></li>
           {/* El enlace a Tareas solo aparece en modo dueño */}
           {esDueno && <li><a href="#tareas">Tareas</a></li>}
         </ul>
