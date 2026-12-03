@@ -9,3 +9,6 @@ tarjeta-de-video-marcada.jpg
 
 # Configuración local de Claude
 .claude/
+
+# Borradores de diseño (logos), no se publican
+diseno/

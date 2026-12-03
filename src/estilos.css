@@ -21,7 +21,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   color: var(--texto);
   background: var(--agua-50);
   line-height: 1.65;
@@ -557,3 +557,94 @@ video.foto-planta { background: var(--agua-900); }
   padding: .3rem .7rem; cursor: pointer; font-family: inherit; font-size: .8rem; color: var(--texto-suave);
 }
 .borrar-opinion:hover { border-color: var(--nenufar); color: var(--nenufar); }
+
+/* =====================================================================
+   Apariencia: tipografía, franja de confianza, sobre mí, pie
+   ===================================================================== */
+h1, h2, h3, .logo span, .info-ficha h2 {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  letter-spacing: -.01em;
+}
+.hero h1 { font-weight: 700; }
+.titulo-seccion h2 { font-weight: 700; }
+.cuerpo-tarjeta h3, .paso h3 { font-weight: 600; }
+.boton, .boton-pedir, .filtros-catalogo button { font-family: "DM Sans", system-ui, sans-serif; }
+
+/* ---------- Franja de confianza ---------- */
+.franja-confianza { background: var(--agua-50); padding: .5rem 0 2.5rem; }
+.franja-confianza .contenedor {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra);
+  padding: 1.4rem 1.6rem; margin-top: -1.5rem; position: relative; z-index: 2;
+}
+.razon { display: flex; align-items: center; gap: .8rem; }
+.razon-icono {
+  flex: 0 0 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+  font-size: 1.4rem; background: var(--agua-100);
+}
+.razon strong { display: block; color: var(--agua-900); font-size: .95rem; line-height: 1.3; }
+.razon div span { font-size: .82rem; color: var(--texto-suave); line-height: 1.35; display: block; }
+@media (max-width: 900px) { .franja-confianza .contenedor { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) {
+  .franja-confianza .contenedor { grid-template-columns: 1fr 1fr; padding: 1rem; gap: .9rem; }
+  .razon { flex-direction: column; text-align: center; gap: .4rem; }
+}
+
+/* ---------- Sobre mí con foto real ---------- */
+.columna-foto { display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.foto-real { object-fit: cover; display: block; }
+.cambiar-foto-perfil {
+  cursor: pointer; font-size: .82rem; color: var(--agua-700); background: var(--agua-100);
+  padding: .4rem .9rem; border-radius: 999px; border: 1px dashed var(--agua-300);
+}
+
+/* ---------- Pie de página ---------- */
+footer.pie { text-align: left; padding: 3.5rem 0 1.5rem; }
+.columnas-pie { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 2.5rem; }
+.marca-pie { font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; color: var(--blanco); font-weight: 700; margin-bottom: .6rem; }
+.marca-pie em { font-style: normal; color: #ffc2d4; }
+footer.pie p { max-width: 340px; line-height: 1.6; }
+footer.pie h4 { color: var(--blanco); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .9rem; }
+footer.pie ul { list-style: none; display: grid; gap: .55rem; }
+footer.pie ul a:hover { color: var(--blanco); text-decoration: underline; }
+.base-pie {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem;
+  margin-top: 2.5rem; padding-top: 1.3rem; border-top: 1px solid rgba(255, 255, 255, .12);
+  font-size: .82rem; color: rgba(255, 255, 255, .55);
+}
+.base-pie .acceso-dueno { margin: 0; }
+footer.pie .aviso-sesion { text-align: center; max-width: none; }
+@media (max-width: 760px) {
+  .columnas-pie { grid-template-columns: 1fr; gap: 1.8rem; text-align: center; }
+  footer.pie p { margin: 0 auto; }
+  .base-pie { justify-content: center; text-align: center; }
+}
+.logo span { white-space: nowrap; }
+.nav .contenedor { gap: 1rem; }
+
+/* ---------- Opiniones de clientes ---------- */
+.invitar-opinion { text-align: center; margin-bottom: 2rem; }
+.invitar-opinion p { color: var(--texto-suave); margin-bottom: 1rem; }
+.invitar-opinion .boton, .gracias .boton { border: none; cursor: pointer; font-size: 1rem; }
+.elegir-estrellas { display: flex; gap: .3rem; }
+.elegir-estrellas button {
+  background: none; border: none; cursor: pointer; font-size: 2.2rem; line-height: 1;
+  color: #d6dedc; transition: transform .15s, color .15s; padding: 0 .1rem;
+}
+.elegir-estrellas button.llena { color: #f5a623; }
+.elegir-estrellas button:hover { transform: scale(1.15); }
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.gracias { text-align: center; justify-items: center; }
+.icono-gracias { font-size: 3rem; }
+.gracias p { color: var(--texto-suave); }
+.pendientes {
+  max-width: 680px; margin: 0 auto 2rem; background: #fff8e6; border: 2px solid #ffd56b;
+  border-radius: var(--radio); padding: 1.4rem;
+}
+.pendientes h3 { color: #5a3d00; margin-bottom: 1rem; font-size: 1.1rem; }
+.pendiente { background: var(--blanco); border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: .8rem; }
+.pendiente p { margin: .3rem 0; }
+.pendiente small { color: var(--texto-suave); }
+.pendiente .acciones-dueno { padding: .8rem 0 0; }
+.telefono-privado { font-size: .85rem; color: var(--agua-700); margin-top: .3rem; }
+.telefono-privado span { color: var(--texto-suave); font-size: .78rem; }

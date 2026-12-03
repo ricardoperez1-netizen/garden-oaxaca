@@ -1,4 +1,29 @@
-export default function SobreMi() {
+import { useState } from "react";
+import { subirFoto } from "../cloudinary.js";
+import { guardarAjustes } from "../basedatos.js";
+
+// Tu foto, recortada en cuadro y centrada en la cara.
+function fotoPerfil(url) {
+  return url.replace("/upload/", "/upload/c_fill,g_face,w_520,h_520/f_auto,q_auto/");
+}
+
+export default function SobreMi({ foto, esDueno }) {
+  const [subiendo, setSubiendo] = useState(null);
+
+  async function cambiarFoto(e) {
+    const archivo = e.target.files[0];
+    e.target.value = "";
+    if (!archivo) return;
+    try {
+      const url = await subirFoto(archivo, (p) => setSubiendo(p));
+      await guardarAjustes({ fotoRicardo: url });
+    } catch (err) {
+      window.alert(err.message);
+    } finally {
+      setSubiendo(null);
+    }
+  }
+
   return (
     <section className="sobre-mi" id="sobre-mi">
       <div className="contenedor">
@@ -7,7 +32,20 @@ export default function SobreMi() {
           <h2>La pasión detrás del jardín</h2>
         </div>
         <div className="grid">
-          <div className="foto" aria-label="Foto de Ricardo">R</div>
+          <div className="columna-foto">
+            {foto ? (
+              <img className="foto foto-real" src={fotoPerfil(foto)} alt="Ricardo, de Garden Oaxaca" />
+            ) : (
+              <div className="foto" aria-label="Foto de Ricardo">R</div>
+            )}
+            {esDueno && (
+              <label className="cambiar-foto-perfil">
+                {subiendo !== null ? `Subiendo… ${subiendo}%` : foto ? "📷 Cambiar mi foto" : "📷 Poner mi foto"}
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                  disabled={subiendo !== null} onChange={cambiarFoto} />
+              </label>
+            )}
+          </div>
           <div>
             <h3>Ricardo · Garden Oaxaca</h3>
             <p>

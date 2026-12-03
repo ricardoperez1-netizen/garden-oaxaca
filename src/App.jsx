@@ -3,6 +3,7 @@ import BarraAviso from "./componentes/BarraAviso.jsx";
 import Navegacion from "./componentes/Navegacion.jsx";
 import Cabecera from "./componentes/Cabecera.jsx";
 import SobreMi from "./componentes/SobreMi.jsx";
+import FranjaConfianza from "./componentes/FranjaConfianza.jsx";
 import Plantas from "./componentes/Plantas.jsx";
 import ComoComprar from "./componentes/ComoComprar.jsx";
 import Opiniones from "./componentes/Opiniones.jsx";
@@ -18,19 +19,19 @@ export default function App() {
   const { usuario, esDueno, aviso, entrar, salir } = useSesion();
   const ajustes = useAjustes();
   const { items: opiniones } = useColeccion("opiniones");
-  const hayOpiniones = opiniones && opiniones.length > 0;
 
   return (
     <>
       {esDueno && <BarraDueno usuario={usuario} alSalir={salir} />}
       <BarraAviso texto={ajustes.aviso} esDueno={esDueno} />
-      <Navegacion esDueno={esDueno} hayOpiniones={hayOpiniones} />
+      <Navegacion esDueno={esDueno} hayOpiniones={true} />
       <Cabecera portada={ajustes.portada} esDueno={esDueno} />
+      <FranjaConfianza />
       <main>
         <Plantas esDueno={esDueno} opiniones={opiniones} />
         <ComoComprar />
         <Opiniones opiniones={opiniones} esDueno={esDueno} />
-        <SobreMi />
+        <SobreMi foto={ajustes.fotoRicardo} esDueno={esDueno} />
         {esDueno && <ListaTareas />}
       </main>
       <Pie esDueno={esDueno} aviso={aviso} alEntrar={entrar} />

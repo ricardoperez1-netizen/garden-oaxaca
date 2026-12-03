@@ -16,6 +16,10 @@ export function useColeccion(nombre) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!nombre) { // null = no leer nada (por ejemplo, si no es el dueño)
+      setItems([]);
+      return;
+    }
     return onSnapshot(
       query(collection(db, nombre), orderBy("orden")),
       (foto) => {

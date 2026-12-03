@@ -1,7 +1,9 @@
 // "Lo que dicen mis clientes": opiniones y referencias reales.
-// Solo el dueño las agrega (por ejemplo, copiando un mensaje de WhatsApp CON PERMISO del cliente).
+// Los clientes las escriben con "Dejar mi opinión" y quedan PENDIENTES hasta que el dueño las aprueba.
+// El dueño también puede agregar una a mano (por ejemplo, de un mensaje de WhatsApp, con permiso).
 import { useState } from "react";
-import { agregar, borrar } from "../basedatos.js";
+import { agregar, borrar, useColeccion } from "../basedatos.js";
+import FormOpinionCliente from "./FormOpinionCliente.jsx";
 import { subirFoto, fotoParaTarjeta } from "../cloudinary.js";
 
 const VACIA = { nombre: "", lugar: "", texto: "", estrellas: 5, planta: "", foto: "" };
@@ -14,9 +16,23 @@ export default function Opiniones({ opiniones, esDueno }) {
   const [nueva, setNueva] = useState(null);
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState("");
+  const [clienteEscribe, setClienteEscribe] = useState(false);
+  // Solo el dueño lee las opiniones pendientes (las reglas no dejan a nadie más)
+  const { items: pendientes } = useColeccion(esDueno ? "opinionesPendientes" : null);
 
   const lista = [...(opiniones || [])].reverse(); // las más recientes primero
-  if (!esDueno && lista.length === 0) return null; // sin opiniones todavía: no se muestra
+
+  async function aprobar(p) {
+    const { id, orden, telefono, ...datos } = p; // el teléfono NUNCA se publica
+    await agregar("opiniones", { ...datos, foto: "" });
+    await borrar("opinionesPendientes", id);
+  }
+
+  async function descartar(p) {
+    if (window.confirm(`¿Descartar la opinión de ${p.nombre}? No se publicará.`)) {
+      await borrar("opinionesPendientes", p.id);
+    }
+  }
 
   const promedio = lista.length
     ? (lista.reduce((suma, o) => suma + (Number(o.estrellas) || 5), 0) / lista.length).toFixed(1)
@@ -65,16 +81,48 @@ export default function Opiniones({ opiniones, esDueno }) {
     <section className="opiniones" id="opiniones">
       <div className="contenedor">
         <div className="titulo-seccion">
-          <small>Clientes felices</small>
-          <h2>Lo que dicen de Garden Oaxaca</h2>
+          <small>Mensajes de clientes</small>
+          <h2>Referencias de clientes</h2>
           {promedio && (
-            <p className="promedio"><Estrellas n={Math.round(promedio)} /> {promedio} · {lista.length} {lista.length === 1 ? "opinión" : "opiniones"}</p>
+            <p className="promedio"><Estrellas n={Math.round(promedio)} /> {promedio} · {lista.length} {lista.length === 1 ? "referencia" : "referencias"}</p>
           )}
         </div>
 
+        {esDueno && pendientes?.length > 0 && (
+          <div className="pendientes">
+            <h3>🔔 Referencias nuevas por revisar ({pendientes.length})</h3>
+            {pendientes.map((p) => (
+              <div key={p.id} className="pendiente">
+                <Estrellas n={Number(p.estrellas) || 5} />
+                <p>“{p.texto}”</p>
+                <small>
+                  <strong>{p.nombre}</strong>{p.lugar && ` · ${p.lugar}`}{p.planta && ` · 🪷 ${p.planta}`}
+                </small>
+                {p.telefono && (
+                  <div className="telefono-privado">
+                    📱 {p.telefono} <span>(privado: solo tú lo ves, para confirmar que es tu cliente)</span>
+                  </div>
+                )}
+                <div className="acciones-dueno">
+                  <button onClick={() => aprobar(p)}>✅ Publicar</button>
+                  <button className="peligro" onClick={() => descartar(p)}>🗑️ Descartar</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!esDueno && !clienteEscribe && (
+          <div className="invitar-opinion">
+            {lista.length === 0 && <p>¿Ya compraste en Garden Oaxaca? ¡Déjanos tu referencia y cuéntanos tu experiencia!</p>}
+            <button className="boton boton-verde" onClick={() => setClienteEscribe(true)}>✍️ Dejar mi referencia</button>
+          </div>
+        )}
+        {!esDueno && clienteEscribe && <FormOpinionCliente alCerrar={() => setClienteEscribe(false)} />}
+
         {esDueno && !nueva && (
           <div className="panel-dueno">
-            <button className="boton boton-verde" onClick={() => setNueva(VACIA)}>➕ Agregar opinión de cliente</button>
+            <button className="boton boton-verde" onClick={() => setNueva(VACIA)}>➕ Agregar referencia de cliente</button>
           </div>
         )}
 
@@ -137,7 +185,7 @@ export default function Opiniones({ opiniones, esDueno }) {
           </div>
         )}
         {esDueno && lista.length === 0 && !nueva && (
-          <p className="vacio">Todavía no hay opiniones. Los visitantes no verán esta sección hasta que agregues la primera.</p>
+          <p className="vacio">Todavía no hay referencias publicadas. Tus clientes ven el botón «Dejar mi referencia»; cuando alguien escriba, te aparecerá aquí para aprobarla.</p>
         )}
       </div>
     </section>

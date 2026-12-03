@@ -46,7 +46,7 @@ export const PASOS_COMPRA = [
 
 // Tu página de Facebook. Pega aquí la dirección completa, por ejemplo
 // "https://www.facebook.com/gardenoaxaca". Si queda vacía, el botón no aparece.
-export const FACEBOOK = "";
+export const FACEBOOK = "https://www.facebook.com/garden.oaxaca";
 
 // Plantas iniciales. Ya NO se editan aquí: ahora viven en la base de datos (Firestore)
 // y se manejan desde el panel del dueño. Esta lista solo sirve para la primera carga.
