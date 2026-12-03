@@ -11,7 +11,41 @@ function enlaceSeguro(url) {
   return /^https?:\/\//i.test(url || "") ? url : null;
 }
 
-export default function FichaPlanta({ planta, alCerrar }) {
+// Botones para mandar esta planta a alguien (abre directo su ficha, con foto en la vista previa).
+function Compartir({ planta, enlace }) {
+  const [copiado, setCopiado] = useState(false);
+  const mensaje = `Mira esta planta de Garden Oaxaca: ${planta.nombre} 🌿`;
+
+  async function compartir() {
+    if (navigator.share) {
+      try { await navigator.share({ title: planta.nombre, text: mensaje, url: enlace }); } catch { /* canceló */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(enlace);
+    } catch {
+      window.prompt("Copia este enlace:", enlace);
+      return;
+    }
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 2500);
+  }
+
+  return (
+    <div className="compartir">
+      <button type="button" className="boton boton-gris" onClick={compartir}>
+        {copiado ? "✅ Enlace copiado" : "🔗 Compartir"}
+      </button>
+      <a className="boton boton-gris" target="_blank" rel="noopener noreferrer"
+        href={`https://wa.me/?text=${encodeURIComponent(`${mensaje}
+${enlace}`)}`}>
+        💬 Enviar por WhatsApp
+      </a>
+    </div>
+  );
+}
+
+export default function FichaPlanta({ planta, enlace, alCerrar }) {
   const fotos = fotosDe(planta);
   // Lista de lo que se puede ver: primero las fotos, al final el video.
   const medios = [
@@ -97,6 +131,8 @@ export default function FichaPlanta({ planta, alCerrar }) {
 
           <BotonPedir planta={planta} grande />
           <p className="nota-envio">🚚 Envío desde Oaxaca a todo México · Entrega en la ciudad de Oaxaca</p>
+
+          {enlace && <Compartir planta={planta} enlace={enlace} />}
 
           {referencia && (
             <a className="referencia" href={referencia} target="_blank" rel="noopener noreferrer">

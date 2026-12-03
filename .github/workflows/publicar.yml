@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Cada 6 horas se vuelve a publicar sola, para que las plantas nuevas
+  # tengan su vista previa con foto al compartir su enlace.
+  schedule:
+    - cron: "17 */6 * * *"
 
 permissions:
   contents: read

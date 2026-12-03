@@ -648,3 +648,7 @@ footer.pie .aviso-sesion { text-align: center; max-width: none; }
 .pendiente .acciones-dueno { padding: .8rem 0 0; }
 .telefono-privado { font-size: .85rem; color: var(--agua-700); margin-top: .3rem; }
 .telefono-privado span { color: var(--texto-suave); font-size: .78rem; }
+
+/* Compartir una planta */
+.compartir { display: flex; gap: .5rem; margin-top: 1rem; }
+.compartir .boton { flex: 1; text-align: center; font-size: .88rem; padding: .6rem .5rem; }

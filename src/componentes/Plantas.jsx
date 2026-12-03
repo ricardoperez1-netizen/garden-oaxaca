@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PLANTAS, TIPOS } from "../datos.js";
 import {
   useColeccion, agregar, editar, borrar, subirPlantasIniciales, descargarRespaldo,
@@ -7,11 +7,23 @@ import TarjetaPlanta from "./TarjetaPlanta.jsx";
 import FormPlanta from "./FormPlanta.jsx";
 import FichaPlanta from "./FichaPlanta.jsx";
 
+// Cada planta tiene su propio enlace: .../#planta/<id>
+function idDelEnlace() {
+  const m = window.location.hash.match(/^#planta\/(.+)$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+// Enlace para compartir: /p/<id>/ tiene la vista previa (foto) para WhatsApp y Facebook.
+export function enlaceDePlanta(planta) {
+  return new URL(`${import.meta.env.BASE_URL}p/${encodeURIComponent(planta.id)}/`, window.location.origin).href;
+}
+
 export default function Plantas({ esDueno, opiniones }) {
   const { items: plantas, error } = useColeccion("plantas");
   // null = formulario cerrado · {} = planta nueva · {id,...} = editando esa planta
   const [editando, setEditando] = useState(null);
-  const [abierta, setAbierta] = useState(null); // planta cuya ficha está abierta
+  const [idAbierta, setIdAbierta] = useState(idDelEnlace); // planta cuya ficha está abierta
+  const abiertaAqui = useRef(false); // true si la abrimos con un clic (y no desde un enlace)
   const [filtro, setFiltro] = useState("Todas");
 
   // Mientras carga, o si la base está vacía, mostramos las plantas de datos.js
@@ -35,6 +47,36 @@ export default function Plantas({ esDueno, opiniones }) {
   visibles.sort((a, b) =>
     (a.disponible === false) - (b.disponible === false) || (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0)
   );
+
+  // Si cambia el enlace (botón Atrás del celular, o alguien abre un enlace), abrimos/cerramos la ficha.
+  useEffect(() => {
+    function alCambiar() { setIdAbierta(idDelEnlace()); }
+    window.addEventListener("hashchange", alCambiar);
+    return () => window.removeEventListener("hashchange", alCambiar);
+  }, []);
+
+  // Si llegaron por un enlace, dejamos el catálogo detrás de la ficha.
+  useEffect(() => {
+    if (idDelEnlace()) document.getElementById("plantas")?.scrollIntoView();
+  }, []);
+
+  // La ficha se abre cuando ya cargó la planta (desde la base de datos).
+  const abierta = idAbierta ? lista.find((p) => p.id === idAbierta) : null;
+
+  function abrir(planta) {
+    abiertaAqui.current = true;
+    window.location.hash = `planta/${encodeURIComponent(planta.id)}`;
+  }
+
+  function cerrar() {
+    if (abiertaAqui.current) {
+      abiertaAqui.current = false;
+      window.history.back(); // así el botón Atrás no vuelve a abrirla
+    } else {
+      window.history.replaceState(null, "", "#plantas");
+      setIdAbierta(null);
+    }
+  }
 
   async function guardar(datos) {
     if (editando.id) await editar("plantas", editando.id, datos);
@@ -97,7 +139,7 @@ export default function Plantas({ esDueno, opiniones }) {
               key={planta.id}
               planta={planta}
               esDueno={esDueno && enLinea}
-              alAbrir={() => setAbierta(planta)}
+              alAbrir={() => abrir(planta)}
               alEditar={() => {
                 setEditando(planta);
                 document.getElementById("plantas").scrollIntoView({ behavior: "smooth" });
@@ -108,7 +150,7 @@ export default function Plantas({ esDueno, opiniones }) {
         </div>
       </div>
 
-      {abierta && <FichaPlanta planta={abierta} alCerrar={() => setAbierta(null)} />}
+      {abierta && <FichaPlanta planta={abierta} enlace={enLinea ? enlaceDePlanta(abierta) : null} alCerrar={cerrar} />}
     </section>
   );
 }
