@@ -1,6 +1,24 @@
+import { useEffect, useState } from "react";
+import BotonWhatsApp from "./BotonWhatsApp.jsx";
+
 export default function Navegacion({ esDueno, hayOpiniones }) {
+  // En celular el menú se esconde detrás del botón ☰ (hamburguesa).
+  const [abierto, setAbierto] = useState(false);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const cerrar = () => setAbierto(false);
+    const tecla = (e) => e.key === "Escape" && cerrar();
+    window.addEventListener("keydown", tecla);
+    window.addEventListener("scroll", cerrar, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      window.removeEventListener("scroll", cerrar);
+    };
+  }, [abierto]);
+
   return (
-    <nav className="nav">
+    <nav className={`nav${abierto ? " abierto" : ""}`}>
       <div className="contenedor">
         <a href="#inicio" className="logo" aria-label="Garden Oaxaca, inicio">
           <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -11,7 +29,12 @@ export default function Navegacion({ esDueno, hayOpiniones }) {
           </svg>
           <span>Garden <em>Oaxaca</em></span>
         </a>
-        <ul>
+        <button type="button" className="hamburguesa" aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={abierto} aria-controls="menu-principal" onClick={() => setAbierto(!abierto)}>
+          <span /><span /><span />
+        </button>
+        {/* Al tocar cualquier enlace del menú, se cierra */}
+        <ul id="menu-principal" onClick={(e) => e.target.closest("a") && setAbierto(false)}>
           <li><a href="#inicio">Inicio</a></li>
           <li><a href="#plantas">Plantas</a></li>
           <li><a href="#como-comprar">Cómo comprar</a></li>
@@ -20,6 +43,7 @@ export default function Navegacion({ esDueno, hayOpiniones }) {
           <li><a href="#preguntas">Preguntas</a></li>
           {/* El enlace a Tareas solo aparece en modo dueño */}
           {esDueno && <li><a href="#tareas">Tareas</a></li>}
+          <li className="solo-celular"><BotonWhatsApp /></li>
         </ul>
       </div>
     </nav>

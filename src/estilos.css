@@ -213,8 +213,6 @@ footer strong { color: var(--blanco); }
 
 /* ---------- Celular ---------- */
 @media (max-width: 760px) {
-  .nav ul { gap: 1rem; }
-  .nav ul li:first-child { display: none; }
   .hero { padding: 4rem 0 5.5rem; }
   .hoja.h2, .hoja.h3 { display: none; }
   .sobre-mi .grid { grid-template-columns: 1fr; padding: 2rem 1.5rem; text-align: center; }
@@ -225,7 +223,6 @@ footer strong { color: var(--blanco); }
 }
 @media (max-width: 420px) {
   .logo span { font-size: .95rem; }
-  .nav ul a { font-size: .85rem; }
 }
 
 /* ---------- WhatsApp ---------- */
@@ -346,10 +343,36 @@ video.foto-planta { background: var(--agua-900); }
 }
 .barra-aviso button { background: none; border: none; cursor: pointer; margin-left: .4rem; font-size: .9rem; }
 
-/* ---------- Navegación en celular: se puede deslizar ---------- */
+/* ---------- Navegación en celular: menú de hamburguesa ---------- */
+.hamburguesa, .nav ul li.solo-celular { display: none; }
 @media (max-width: 760px) {
-  .nav ul { overflow-x: auto; scrollbar-width: none; max-width: 62vw; }
-  .nav ul li { white-space: nowrap; }
+  .hamburguesa {
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    width: 44px; height: 44px; padding: 0 10px; border: none; border-radius: 10px;
+    background: var(--agua-50); cursor: pointer;
+  }
+  .hamburguesa span {
+    display: block; height: 2.5px; border-radius: 2px; background: var(--agua-900);
+    transition: transform .25s, opacity .2s;
+  }
+  .nav.abierto .hamburguesa span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+  .nav.abierto .hamburguesa span:nth-child(2) { opacity: 0; }
+  .nav.abierto .hamburguesa span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+  .nav ul {
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; gap: 0; padding: .4rem 1.2rem 1.2rem;
+    background: rgba(255, 255, 255, .98); border-bottom: 1px solid var(--borde);
+    box-shadow: 0 14px 30px rgba(11, 59, 60, .12);
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity .2s, transform .2s, visibility .2s;
+  }
+  .nav.abierto ul { opacity: 1; visibility: visible; transform: none; }
+  .nav ul li { border-bottom: 1px solid var(--agua-100); }
+  .nav ul li:last-child { border-bottom: none; }
+  .nav ul a { display: block; padding: .9rem .2rem; font-size: 1.05rem; color: var(--agua-900); font-weight: 500; }
+  .nav ul li.solo-celular { display: block; padding-top: 1rem; }
+  .nav ul li.solo-celular a { color: var(--blanco); text-align: center; justify-content: center; display: flex; }
 }
 
 /* ---------- Portada con foto ---------- */
