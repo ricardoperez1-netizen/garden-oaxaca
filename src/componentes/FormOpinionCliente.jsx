@@ -1,7 +1,7 @@
 // Formulario para que un CLIENTE deje su opinión desde la página.
 // La opinión no aparece de inmediato: se guarda "pendiente" y Ricardo la aprueba.
 import { useState } from "react";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc, collection } from "firebase/firestore/lite";
 import { db } from "../firebase.js";
 
 const VACIA = { nombre: "", lugar: "", texto: "", estrellas: 5, planta: "", telefono: "", sitio: "" };

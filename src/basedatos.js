@@ -3,66 +3,93 @@
 //   opiniones -> lo que dicen tus clientes
 //   ajustes/general -> textos de la página: barra de aviso y foto de portada
 // Todos pueden LEER; solo el dueño puede ESCRIBIR (lo deciden las reglas de Firestore).
+//
+// Usamos Firestore "lite" (más ligero): lee los datos al abrir la página. Cuando el dueño
+// guarda algo, avisamos a la página para que vuelva a leer esa colección al momento.
 import { useEffect, useState } from "react";
 import {
-  addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch,
-} from "firebase/firestore";
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, updateDoc, writeBatch,
+} from "firebase/firestore/lite";
 import { db } from "./firebase.js";
 import { PLANTAS } from "./datos.js";
 
-// Lee una colección completa y se actualiza sola cuando algo cambia.
+// Aviso de "esta colección cambió, vuelve a leerla".
+const oyentes = new Set();
+function avisarCambio(nombre) {
+  oyentes.forEach((fn) => fn(nombre));
+}
+function useCambios(nombre) {
+  const [vuelta, setVuelta] = useState(0);
+  useEffect(() => {
+    const fn = (cambio) => { if (cambio === nombre) setVuelta((v) => v + 1); };
+    oyentes.add(fn);
+    return () => oyentes.delete(fn);
+  }, [nombre]);
+  return vuelta;
+}
+
+// Lee una colección completa (y otra vez cuando el dueño la cambia).
 export function useColeccion(nombre) {
   const [items, setItems] = useState(null); // null = cargando
   const [error, setError] = useState(null);
+  const vuelta = useCambios(nombre);
 
   useEffect(() => {
     if (!nombre) { // null = no leer nada (por ejemplo, si no es el dueño)
       setItems([]);
       return;
     }
-    return onSnapshot(
-      query(collection(db, nombre), orderBy("orden")),
-      (foto) => {
+    let vigente = true;
+    getDocs(query(collection(db, nombre), orderBy("orden")))
+      .then((foto) => {
+        if (!vigente) return;
         setItems(foto.docs.map((d) => ({ id: d.id, ...d.data() })));
         setError(null);
-      },
-      (e) => {
+      })
+      .catch((e) => {
+        if (!vigente) return;
         setError(e);
         setItems([]);
-      }
-    );
-  }, [nombre]);
+      });
+    return () => { vigente = false; };
+  }, [nombre, vuelta]);
 
   return { items, error };
 }
 
-// Lee los ajustes de la página (barra de aviso, foto de portada).
+// Lee los ajustes de la página (barra de aviso, foto de portada, preguntas).
 export function useAjustes() {
   const [ajustes, setAjustes] = useState({});
+  const vuelta = useCambios("ajustes");
   useEffect(() => {
-    return onSnapshot(
-      doc(db, "ajustes", "general"),
-      (foto) => setAjustes(foto.exists() ? foto.data() : {}),
-      () => setAjustes({})
-    );
-  }, []);
+    let vigente = true;
+    getDoc(doc(db, "ajustes", "general"))
+      .then((foto) => vigente && setAjustes(foto.exists() ? foto.data() : {}))
+      .catch(() => vigente && setAjustes({}));
+    return () => { vigente = false; };
+  }, [vuelta]);
   return ajustes;
 }
 
-export function guardarAjustes(cambios) {
-  return setDoc(doc(db, "ajustes", "general"), cambios, { merge: true });
+export async function guardarAjustes(cambios) {
+  await setDoc(doc(db, "ajustes", "general"), cambios, { merge: true });
+  avisarCambio("ajustes");
 }
 
-export function agregar(coleccion, datos) {
-  return addDoc(collection(db, coleccion), { ...datos, orden: Date.now() });
+export async function agregar(coleccion, datos) {
+  const nuevo = await addDoc(collection(db, coleccion), { ...datos, orden: Date.now() });
+  avisarCambio(coleccion);
+  return nuevo;
 }
 
-export function editar(coleccion, id, datos) {
-  return updateDoc(doc(db, coleccion, id), datos);
+export async function editar(coleccion, id, datos) {
+  await updateDoc(doc(db, coleccion, id), datos);
+  avisarCambio(coleccion);
 }
 
-export function borrar(coleccion, id) {
-  return deleteDoc(doc(db, coleccion, id));
+export async function borrar(coleccion, id) {
+  await deleteDoc(doc(db, coleccion, id));
+  avisarCambio(coleccion);
 }
 
 // Las plantas viejas tenían una sola "foto"; las nuevas tienen una lista "fotos".
@@ -81,7 +108,7 @@ export function subirPlantasIniciales() {
       disponible: true, destacado: false, nuevo: false, orden: ahora + 1000 + i,
     });
   });
-  return lote.commit();
+  return lote.commit().then(() => avisarCambio("plantas"));
 }
 
 // Descarga todo como archivo .json (tu respaldo gratis).

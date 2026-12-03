@@ -34,7 +34,7 @@ export default function SobreMi({ foto, esDueno }) {
         <div className="grid">
           <div className="columna-foto">
             {foto ? (
-              <img className="foto foto-real" src={fotoPerfil(foto)} alt="Ricardo, de Garden Oaxaca" />
+              <img loading="lazy" className="foto foto-real" src={fotoPerfil(foto)} alt="Ricardo, de Garden Oaxaca" />
             ) : (
               <div className="foto" aria-label="Foto de Ricardo">R</div>
             )}

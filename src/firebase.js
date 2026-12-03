@@ -2,8 +2,8 @@
 // Estos datos NO son secretos: identifican el proyecto. Lo que protege el
 // catálogo son las reglas de seguridad de Firestore (archivo firestore.rules).
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+// "lite": versión ligera de Firestore (la página abre mucho más rápido).
+import { getFirestore } from "firebase/firestore/lite";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB7AFRsurXpKMvwSUDqTr07AxQgg7vE9zU",
@@ -14,8 +14,8 @@ const firebaseConfig = {
   appId: "1:666587981561:web:fc4df4d5ef74ee13c5a428",
 };
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
-export const proveedorGoogle = new GoogleAuthProvider();
+// El inicio de sesión (firebase/auth) está aparte, en sesionFirebase.js:
+// solo lo usa el dueño, así los clientes no lo descargan al abrir la página.
 export const db = getFirestore(app);

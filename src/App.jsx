@@ -1,4 +1,5 @@
 // App: la página completa, armada con piezas (componentes).
+import { lazy, Suspense } from "react";
 import BarraAviso from "./componentes/BarraAviso.jsx";
 import Navegacion from "./componentes/Navegacion.jsx";
 import Cabecera from "./componentes/Cabecera.jsx";
@@ -8,7 +9,7 @@ import Plantas from "./componentes/Plantas.jsx";
 import ComoComprar from "./componentes/ComoComprar.jsx";
 import Preguntas from "./componentes/Preguntas.jsx";
 import Opiniones from "./componentes/Opiniones.jsx";
-import ListaTareas from "./componentes/ListaTareas.jsx";
+const ListaTareas = lazy(() => import("./componentes/ListaTareas.jsx")); // solo dueño
 import BarraDueno from "./componentes/BarraDueno.jsx";
 import BotonWhatsApp from "./componentes/BotonWhatsApp.jsx";
 import Pie from "./componentes/Pie.jsx";
@@ -34,7 +35,7 @@ export default function App() {
         <Opiniones opiniones={opiniones} esDueno={esDueno} />
         <SobreMi foto={ajustes.fotoRicardo} esDueno={esDueno} />
         <Preguntas guardadas={ajustes.preguntas} esDueno={esDueno} />
-        {esDueno && <ListaTareas />}
+        {esDueno && <Suspense fallback={null}><ListaTareas /></Suspense>}
       </main>
       <Pie esDueno={esDueno} aviso={aviso} alEntrar={entrar} />
       <BotonWhatsApp flotante />

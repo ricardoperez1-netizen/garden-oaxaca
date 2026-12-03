@@ -1,9 +1,9 @@
 // "Lo que dicen mis clientes": opiniones y referencias reales.
 // Los clientes las escriben con "Dejar mi opinión" y quedan PENDIENTES hasta que el dueño las aprueba.
 // El dueño también puede agregar una a mano (por ejemplo, de un mensaje de WhatsApp, con permiso).
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { agregar, borrar, useColeccion } from "../basedatos.js";
-import FormOpinionCliente from "./FormOpinionCliente.jsx";
+const FormOpinionCliente = lazy(() => import("./FormOpinionCliente.jsx")); // se descarga al abrirlo
 import { subirFoto, fotoParaTarjeta } from "../cloudinary.js";
 
 const VACIA = { nombre: "", lugar: "", texto: "", estrellas: 5, planta: "", foto: "" };
@@ -118,7 +118,11 @@ export default function Opiniones({ opiniones, esDueno }) {
             <button className="boton boton-verde" onClick={() => setClienteEscribe(true)}>✍️ Dejar mi referencia</button>
           </div>
         )}
-        {!esDueno && clienteEscribe && <FormOpinionCliente alCerrar={() => setClienteEscribe(false)} />}
+        {!esDueno && clienteEscribe && (
+          <Suspense fallback={<p className="cargando">Cargando…</p>}>
+            <FormOpinionCliente alCerrar={() => setClienteEscribe(false)} />
+          </Suspense>
+        )}
 
         {esDueno && !nueva && (
           <div className="panel-dueno">

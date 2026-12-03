@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { PLANTAS, TIPOS } from "../datos.js";
 import {
   useColeccion, agregar, editar, borrar, subirPlantasIniciales, descargarRespaldo,
 } from "../basedatos.js";
 import TarjetaPlanta from "./TarjetaPlanta.jsx";
-import FormPlanta from "./FormPlanta.jsx";
+// El formulario solo lo usa el dueño: se descarga cuando lo abre.
+const FormPlanta = lazy(() => import("./FormPlanta.jsx"));
 import FichaPlanta from "./FichaPlanta.jsx";
 
 // Cada planta tiene su propio enlace: .../#planta/<id>
@@ -117,12 +118,14 @@ export default function Plantas({ esDueno, opiniones }) {
         )}
 
         {editando && (
+          <Suspense fallback={<p className="cargando">Cargando…</p>}>
           <FormPlanta
             key={editando.id || "nueva"}
             planta={editando}
             alGuardar={guardar}
             alCancelar={() => setEditando(null)}
           />
+          </Suspense>
         )}
 
         {filtros.length > 2 && (
