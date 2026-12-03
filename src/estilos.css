@@ -652,3 +652,30 @@ footer.pie .aviso-sesion { text-align: center; max-width: none; }
 /* Compartir una planta */
 .compartir { display: flex; gap: .5rem; margin-top: 1rem; }
 .compartir .boton { flex: 1; text-align: center; font-size: .88rem; padding: .6rem .5rem; }
+
+/* Preguntas frecuentes */
+.lista-preguntas { max-width: 760px; margin: 0 auto; display: grid; gap: .7rem; }
+.pregunta {
+  background: #fff; border: 1px solid var(--agua-100); border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(16, 60, 50, .05); overflow: hidden;
+}
+.pregunta summary {
+  list-style: none; cursor: pointer; padding: 1rem 3rem 1rem 1.2rem; position: relative;
+  font-weight: 600; color: var(--agua-900);
+}
+.pregunta summary::-webkit-details-marker { display: none; }
+.pregunta summary::after {
+  content: "+"; position: absolute; right: 1.1rem; top: 50%; transform: translateY(-50%);
+  font-size: 1.4rem; line-height: 1; color: var(--agua-500); transition: transform .2s;
+}
+.pregunta[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.pregunta[open] summary { border-bottom: 1px solid var(--agua-100); }
+.pregunta p { padding: .9rem 1.2rem 1.1rem; color: var(--texto-suave); font-size: .95rem; }
+.otra-duda { margin-top: 2rem; }
+.otra-duda p { margin-bottom: .7rem; color: var(--texto-suave); }
+.editor-preguntas { max-width: 760px; margin: 0 auto 1.5rem; }
+.pregunta-editable { border: 1px dashed var(--agua-100); border-radius: 12px; padding: .8rem; margin-bottom: .8rem; }
+.acciones-pregunta { display: flex; gap: .4rem; flex-wrap: wrap; }
+.acciones-pregunta .boton { padding: .35rem .8rem; font-size: .85rem; }
+.preguntas { background: var(--blanco); }
+.preguntas .pregunta { background: var(--agua-50); }

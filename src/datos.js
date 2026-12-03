@@ -44,6 +44,25 @@ export const PASOS_COMPRA = [
   { icono: "🚚", titulo: "Entrega o envío", texto: "Entrego en la ciudad de Oaxaca o te la envío desde Oaxaca, bien empacada, a cualquier parte de México." },
 ];
 
+// Preguntas frecuentes iniciales. Ricardo las puede cambiar desde la página (modo dueño):
+// se guardan en Firestore (ajustes/general -> preguntas).
+export const PREGUNTAS_INICIALES = [
+  { p: "¿Hacen envíos a todo México?",
+    r: "Sí. Envío desde Oaxaca a cualquier parte de México. El costo depende de tu ciudad y del tamaño de la planta; escríbeme por WhatsApp y te lo cotizo." },
+  { p: "¿Puedo recoger mi planta en Oaxaca?",
+    r: "Sí, entrego en la ciudad de Oaxaca. Acordamos el lugar y la hora por WhatsApp." },
+  { p: "¿Qué formas de pago aceptan?",
+    r: "Al confirmar tu pedido por WhatsApp te comparto las formas de pago disponibles." },
+  { p: "¿Cuánto tarda en llegar?",
+    r: "Depende de tu ciudad y de la paquetería. Al cotizar tu envío te digo el tiempo estimado." },
+  { p: "¿Cómo llegan las plantas?",
+    r: "Cada planta se empaca a mano y bien protegida para que viaje segura hasta tu casa." },
+  { p: "¿Necesito un estanque?",
+    r: "No siempre. Muchas plantas acuáticas viven bien en una tina, una maceta sin hoyo o un recipiente grande. Dime dónde la quieres poner y te recomiendo la mejor para tu espacio." },
+  { p: "¿Me ayudas con los cuidados?",
+    r: "Claro. Cada planta tiene sus cuidados en su ficha, y después de tu compra puedes escribirme cuando tengas dudas. La asesoría es gratis." },
+];
+
 // Tu página de Facebook. Pega aquí la dirección completa, por ejemplo
 // "https://www.facebook.com/gardenoaxaca". Si queda vacía, el botón no aparece.
 export const FACEBOOK = "https://www.facebook.com/garden.oaxaca";

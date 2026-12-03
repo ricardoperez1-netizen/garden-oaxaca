@@ -6,6 +6,7 @@ import SobreMi from "./componentes/SobreMi.jsx";
 import FranjaConfianza from "./componentes/FranjaConfianza.jsx";
 import Plantas from "./componentes/Plantas.jsx";
 import ComoComprar from "./componentes/ComoComprar.jsx";
+import Preguntas from "./componentes/Preguntas.jsx";
 import Opiniones from "./componentes/Opiniones.jsx";
 import ListaTareas from "./componentes/ListaTareas.jsx";
 import BarraDueno from "./componentes/BarraDueno.jsx";
@@ -32,6 +33,7 @@ export default function App() {
         <ComoComprar />
         <Opiniones opiniones={opiniones} esDueno={esDueno} />
         <SobreMi foto={ajustes.fotoRicardo} esDueno={esDueno} />
+        <Preguntas guardadas={ajustes.preguntas} esDueno={esDueno} />
         {esDueno && <ListaTareas />}
       </main>
       <Pie esDueno={esDueno} aviso={aviso} alEntrar={entrar} />

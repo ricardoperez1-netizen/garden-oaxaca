@@ -17,6 +17,7 @@ export default function Navegacion({ esDueno, hayOpiniones }) {
           <li><a href="#como-comprar">Cómo comprar</a></li>
           {(hayOpiniones || esDueno) && <li><a href="#opiniones">Referencias</a></li>}
           <li><a href="#sobre-mi">Sobre mí</a></li>
+          <li><a href="#preguntas">Preguntas</a></li>
           {/* El enlace a Tareas solo aparece en modo dueño */}
           {esDueno && <li><a href="#tareas">Tareas</a></li>}
         </ul>

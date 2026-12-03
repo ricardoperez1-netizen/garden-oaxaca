@@ -20,6 +20,7 @@ export default function Pie({ esDueno, aviso, alEntrar }) {
           <ul>
             <li><a href="#plantas">Catálogo de plantas</a></li>
             <li><a href="#como-comprar">Cómo comprar</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
             <li><a href="#sobre-mi">Sobre mí</a></li>
           </ul>
         </div>
