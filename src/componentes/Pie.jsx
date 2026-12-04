@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { enlaceWhatsApp, FACEBOOK, WHATSAPP } from "../datos.js";
 
 // "+52 951 398 9889" a partir de "529513989889"
@@ -6,7 +7,27 @@ function telefonoBonito(numero) {
   return `+52 ${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`;
 }
 
+// El botón para que Ricardo entre NO se ve normalmente. Solo aparece con la
+// dirección secreta (guardada en sus favoritos): .../garden-oaxaca/#dueno
+const DIRECCION_SECRETA = "#dueno";
+
+function useDireccionSecreta() {
+  const [activa, setActiva] = useState(() => window.location.hash === DIRECCION_SECRETA);
+  useEffect(() => {
+    const revisar = () => {
+      if (window.location.hash === DIRECCION_SECRETA) setActiva(true);
+    };
+    window.addEventListener("hashchange", revisar);
+    return () => window.removeEventListener("hashchange", revisar);
+  }, []);
+  useEffect(() => {
+    if (activa) document.querySelector(".acceso-dueno")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [activa]);
+  return activa;
+}
+
 export default function Pie({ esDueno, aviso, alEntrar }) {
+  const secreta = useDireccionSecreta();
   return (
     <footer className="pie">
       <div className="contenedor columnas-pie">
@@ -44,7 +65,7 @@ export default function Pie({ esDueno, aviso, alEntrar }) {
 
       <div className="contenedor base-pie">
         <span>© {new Date().getFullYear()} Garden Oaxaca · Ricardo</span>
-        {!esDueno && (
+        {!esDueno && secreta && (
           <button className="acceso-dueno" onClick={alEntrar}>🔑 Acceso del dueño</button>
         )}
       </div>
